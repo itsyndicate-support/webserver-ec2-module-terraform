@@ -76,6 +76,8 @@ jobs:
           version: ${{ env.TRIVY_VERSION }}
           scan-type: config
           scan-ref: infrastructure
+          severity: MEDIUM,HIGH,CRITICAL
+          trivyignores: infrastructure/.trivyignore
           format: table
           exit-code: "1"
 

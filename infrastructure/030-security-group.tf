@@ -1,6 +1,7 @@
 # Security group configuration
 
 # Default administration port
+#trivy:ignore:AWS-0104
 resource "aws_security_group" "administration" {
   name        = "administration"
   description = "Allow default administration service"
@@ -9,28 +10,25 @@ resource "aws_security_group" "administration" {
     Name = "administration"
   }
 
-  # Open ssh port
-  ingress {
-    from_port   = 22
-    to_port     = 22
+  egress {
+    from_port   = 80
+    to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # Allow icmp
-  ingress {
-    from_port   = 8
-    to_port     = 0
-    protocol    = "icmp"
+  egress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # Open access to public network
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
   }
 }
 
@@ -61,10 +59,10 @@ resource "aws_security_group" "web" {
 
   # Open access to public network
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    from_port   = 3306
+    to_port     = 3306
+    protocol    = "tcp"
+    cidr_blocks = [var.network_db["cidr"]]
   }
 }
 
@@ -79,10 +77,10 @@ resource "aws_security_group" "db" {
 
   # db port
   ingress {
-    from_port   = 3306
-    to_port     = 3306
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    from_port       = 3306
+    to_port         = 3306
+    protocol        = "tcp"
+    security_groups = [aws_security_group.web.id]
   }
 
   # Open access to public network

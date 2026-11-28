@@ -12,6 +12,16 @@ resource "aws_instance" "http" {
   ]
   subnet_id = aws_subnet.http.id
   user_data = file("scripts/first-boot-http.sh")
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
+  root_block_device {
+    encrypted = true
+  }
+
   tags = {
     Name = each.key
   }
