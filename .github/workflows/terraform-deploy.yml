@@ -84,9 +84,6 @@ jobs:
       - name: Terraform plan
         run: terraform plan -input=false -out=tfplan
 
-      - name: Terraform plan
-        run: terraform plan -input=false -out=tfplan
-
       - uses: actions/upload-artifact@v4
         with:
           name: tfplan
