@@ -41,7 +41,10 @@ data "aws_iam_policy_document" "deploy_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${var.github_subject}:environment:test"]
+      values = [
+        "${var.github_subject}:environment:test",
+        "${var.github_subject}:environment:production"
+      ]
     }
   }
 }

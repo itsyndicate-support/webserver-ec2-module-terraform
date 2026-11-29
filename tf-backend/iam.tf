@@ -34,7 +34,8 @@ data "aws_iam_policy_document" "backend_state_permissions" {
     ]
 
     resources = [
-      "${aws_s3_bucket.terraform_state.arn}/${var.state_key}"
+      "${aws_s3_bucket.terraform_state.arn}/test/terraform.tfstate",
+      "${aws_s3_bucket.terraform_state.arn}/production/terraform.tfstate"
     ]
   }
 }

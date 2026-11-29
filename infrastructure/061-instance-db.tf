@@ -4,7 +4,7 @@
 resource "aws_instance" "db" {
   for_each      = var.db_instance_names
   ami           = data.aws_ami.ubuntu.id
-  instance_type = "t3.micro"
+  instance_type = var.db_instance_type
   key_name      = aws_key_pair.user_key.key_name
   vpc_security_group_ids = [
     aws_security_group.administration.id,
@@ -19,7 +19,8 @@ resource "aws_instance" "db" {
   }
 
   root_block_device {
-    encrypted = true
+    encrypted   = true
+    volume_size = var.db_root_volume_size
   }
 
   tags = {
