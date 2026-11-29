@@ -5,7 +5,7 @@ resource "aws_vpc" "terraform" {
   cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
   tags = {
-    Name = "vpc-http"
+    Name = "${var.environment}-vpc-http"
   }
 }
 
@@ -14,7 +14,7 @@ resource "aws_subnet" "http" {
   vpc_id     = aws_vpc.terraform.id
   cidr_block = var.network_http["cidr"]
   tags = {
-    Name = "subnet-http"
+    Name = "${var.environment}-${var.network_http["subnet_name"]}"
   }
   depends_on = [aws_internet_gateway.gw]
 }
@@ -24,7 +24,7 @@ resource "aws_subnet" "db" {
   vpc_id     = aws_vpc.terraform.id
   cidr_block = var.network_db["cidr"]
   tags = {
-    Name = "subnet-db"
+    Name = "${var.environment}-${var.network_db["subnet_name"]}"
   }
   depends_on = [aws_internet_gateway.gw]
 }

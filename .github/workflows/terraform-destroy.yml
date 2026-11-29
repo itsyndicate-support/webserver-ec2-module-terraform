@@ -1,0 +1,73 @@
+name: Terraform Destroy
+run-name: Destroy ${{ inputs.environment }}
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: env to destroy
+        required: true
+        type: choice
+        default: test
+        options:
+          - test
+          - production
+
+      confirmation:
+        description: Type 'production' to confirm production total destruction. Remember - big brother watching you!
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-infrastructure
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.17.2"
+  AWS_REGION: eu-north-1
+  AWS_DEPLOY_ROLE: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/terraform-deploy-role
+  AWS_BACKEND_ROLE: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/terraform-backend-role
+  TF_ENVIRONMENT: ${{ inputs.environment }}
+  TF_VARS_FILE: ${{ inputs.environment == 'production' && 'environments/prod.tfvars' || 'environments/test.tfvars' }}
+
+defaults:
+  run:
+    working-directory: infrastructure
+
+jobs:
+  destroy:
+    name: Terraform Destroy
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify Production Confirmation
+        if: inputs.environment == 'production'
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: test "$CONFIRMATION" = "production"
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Terraform Init
+        run: |
+          terraform init -input=false \
+            -backend-config="key=${TF_ENVIRONMENT}/terraform.tfstate" \
+            -backend-config='assume_role={role_arn="${{ env.AWS_BACKEND_ROLE }}"}'
+
+      - name: Terraform Destroy
+        run: terraform destroy -input=false -auto-approve -var-file="$TF_VARS_FILE"
